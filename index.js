@@ -47,7 +47,7 @@ module.exports=async(req,res)=>{
   if(path==='entry'){
    const s=b.section;
    if(!['machine','finishing'].includes(s)||!can(s)) return out(403,{error:'You cannot enter this data'});
-   const d=day(b.day),hour=int(b.hour,0,23),blk=int(b.blk,7400,20000);
+   const d=day(b.day),hour=int(b.hour,0,23),blk=0;
    const unit=s==='machine'?String(int(b.unit,1,9)):String(b.unit||'').trim().replace(/\s+/g,' ').slice(0,60);
    if(!unit) throw Error('Enter the worker name');
    const [old]=s==='finishing'?await sql(`select unit from entries where section='finishing' and lower(unit)=lower($1) limit 1`,[unit]):[];
@@ -55,7 +55,7 @@ module.exports=async(req,res)=>{
    const target=int(b.target,1,100000);
    const done=int(b.achieved,0,100000),loss=int(b.loss_min||0,0,60);
    await sql(`insert into entries(section,day,hour,unit,blk,target,achieved,loss_min,reason,by_user) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict(section,day,hour,unit,blk) do update set target=$6,achieved=$7,loss_min=$8,reason=$9,approved=false,by_user=$10`,[s,d,hour,name,blk,target,done,loss,String(b.reason||'').slice(0,200),me.username]);
-   await log(`Saved ${s} ${name}, BLK ${blk}, ${d} ${hour}:00 = ${done}, loss ${loss}`);return out(200,{});
+   await log(`Saved ${s} ${name}, ${d} ${hour}:00 = ${done}, loss ${loss}`);return out(200,{});
   }
   if(!admin) return out(403,{error:'Only the admin can do this'});
   if(path==='target'){

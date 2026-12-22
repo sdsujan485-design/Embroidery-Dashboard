@@ -29,7 +29,7 @@ function report(sec){
  const st=(a,b)=>`<td class="${a>=b?'g':'o'}">${a}</td>`;
  return `<div class="bar">${['Today','Week','Month'].map(x=>`<button data-r="${x}">${x}</button>`).join('')}<input type="date" id="from" value="${from}"><input type="date" id="to" value="${to}"><button data-r="csv">Excel/CSV</button><button data-r="pdf">Print/PDF</button></div>
  <div class="sum"><span>Target ${t}</span><span class="${d>=t?'g':'o'}">Achieved ${d}</span><span>${t?Math.round(d*100/t):0}%</span><span class="r">Loss ${l} min</span></div>
- ${table(['Machine / Worker','Target','Achieved'],Object.entries(g).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v[0]}</td>${st(v[1],v[0])}</tr>`))}<br>
+ ${table([sec==='machine'?'Machine':'Worker','Target','Achieved'],Object.entries(g).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v[0]}</td>${st(v[1],v[0])}</tr>`))}<br>
  ${table(['Date','Time','Section','Unit','Target','Achieved','Loss','Reason','By',''],rows.map(e=>`<tr><td>${e.day}</td><td>${e.hour}:00-${(e.hour+1)%24}:00</td><td>${e.section}</td><td>${esc(e.unit)}</td><td>${adj(e)}</td>${st(e.achieved,adj(e))}<td class="r">${e.loss_min}${e.approved?' ✓':''}</td><td>${esc(e.reason)}</td><td>${esc(e.by_user)}</td><td class="x">${me.role==='admin'?`${e.loss_min&&!e.approved?`<button data-a="approve" data-id="${e.id}">Approve loss</button> `:''}<button data-a="delete" data-id="${e.id}">Delete</button>`:''}</td></tr>`))}`}
 function view(){
  if(tab==='Admin'&&me.role!=='admin')tab='Dashboard';

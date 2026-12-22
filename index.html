@@ -13,7 +13,7 @@ form,.bar{display:flex;flex-wrap:wrap;gap:8px;background:#fff;padding:12px;borde
 </style><body><div id="root"></div><script>
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=iso(new Date());
-let me,data,tab='Dashboard',from=today,to=today,rows=[];
+let me,data,tab='Dashboard',dsec='machine',from=today,to=today,rows=[];
 async function api(p,b){const r=await fetch('/api/'+p,b&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
 const opt=a=>a.map(x=>`<option>${x}</option>`).join('');
 const inp=(n,l,t='number',x='required')=>`<input name="${n}" type="${t}" placeholder="${l}" aria-label="${l}" ${x}>`;
@@ -34,14 +34,15 @@ function view(){
  let h=`<h2>${tab}</h2>`;
  if(sec&&['admin',sec].includes(me.role))h+=`<form data-p="entry"><input type="hidden" name="section" value="${sec}">${inp('day','Date','date',`value="${today}" required`)}<select name="hour" aria-label="Start hour">${[...Array(24).keys()].map(i=>`<option value="${i}" ${i===new Date().getHours()?'selected':''}>${i}:00-${(i+1)%24}:00</option>`).join('')}</select>${sec==='machine'?`<select name="unit" aria-label="Machine">${opt([1,2,3,4,5,6,7,8,9])}</select>`:inp('unit','Worker name','text','required list="workers" autocomplete="off"')+`<datalist id="workers">${data.workers.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>`}${inp('blk','BLK number')}${inp('target','Target')}${inp('achieved','Achieved')}${inp('loss_min','Loss minutes','number','')}${inp('reason','Loss reason','text','')}<button>Save entry</button></form>`;
  if(tab==='Admin')h+=`<form data-p="password"><select name="username">${opt(data.users.map(u=>esc(u.username)))}</select>${inp('password','New password','text')}<button>Change password</button></form>`+table(['Time','User','Action'],data.logs.map(l=>`<tr><td>${new Date(l.at).toLocaleString()}</td><td>${esc(l.who)}</td><td>${esc(l.what)}</td></tr>`));
- else h+=report(sec);
+ else{if(!sec)h+=`<div class="bar">${[['machine','Machine'],['finishing','Finishing']].map(([v,n])=>`<button data-d="${v}" style="${v===dsec?'':'background:#dbe5f7;color:#14213d'}">${n} Dashboard</button>`).join('')}</div>`;h+=report(sec||dsec)}
  const tabs=['Dashboard','Machine','Finishing',...(me.role==='admin'?['Admin']:[])];
  $('#root').innerHTML=`<div id="app"><nav>${tabs.map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}<small>${esc(me.username)} (${me.role})</small><button data-r="out">Log out</button></nav><main>${h}</main></div>`}
 async function load(){try{me=await api('me');data=await api(`data?from=${from}&to=${to}`);view()}catch(e){login(e.message==='Please log in'?'':e.message)}}
 document.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,p=f.dataset.p;
  if(p==='entry'&&f.section.value==='finishing'){const n=f.unit.value.trim().replace(/\s+/g,' ').toLowerCase();if(!data.workers.some(w=>w.toLowerCase()===n)&&!confirm('নতুন কর্মী: "'+f.unit.value.trim()+'"। বানান ঠিক আছে?'))return}try{await api(p,Object.fromEntries(new FormData(f)));await load();if(p!=='login')alert('Saved')}catch(e){p==='login'?login(e.message):alert(e.message)}});
 document.addEventListener('change',e=>{if(e.target.id==='from'){from=e.target.value;load()}if(e.target.id==='to'){to=e.target.value;load()}});
-document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const {t,r,a,id}=b.dataset;
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const {t,r,a,id,d}=b.dataset;
+ if(d){dsec=d;view()}
  if(t){tab=t;load()}
  if(a&&(a!=='delete'||confirm('Delete this entry?'))){await api(a,{id}).catch(e=>alert(e.message));load()}
  if(r==='out'){await api('logout',{});tab='Dashboard';login()}

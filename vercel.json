@@ -1,1 +1,11 @@
-{"rewrites":[{"source":"/api/(.*)","destination":"/api?p=$1"}]}
+{
+  "version": 2,
+  "builds": [
+    { "src": "index.js", "use": "@vercel/node" },
+    { "src": "index.html", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/index.js?p=$1" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}

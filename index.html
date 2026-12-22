@@ -10,7 +10,7 @@ form,.bar{display:flex;flex-wrap:wrap;gap:8px;background:#fff;padding:12px;borde
 .g{color:#15803d}.o{color:#c2620a}.r{color:#c81e1e}.sum{display:flex;gap:28px;flex-wrap:wrap;font-size:22px;margin:12px 0}
 #login{max-width:320px;margin:15vh auto;flex-direction:column}
 @media print{nav,.bar,form,.x{display:none}#app{display:block}}
-.logo{width:150px;max-width:100%;background:#fff;padding:8px;border-radius:6px;align-self:center}.brand{background:#1f4e79;padding:12px;font-size:18px;line-height:1.35;border-radius:4px}header{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}header .logo{width:80px;background:none;padding:0}header b{display:block;font-size:20px;font-weight:800}header span{display:block;text-align:center}@media (min-width:800px),print{header .logo{position:relative;right:3cm}}
+.logo{width:150px;max-width:100%;background:#fff;padding:8px;border-radius:6px;align-self:center}.brand{background:#1f4e79;padding:12px;font-size:18px;line-height:1.35;border-radius:4px}header{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}header .logo{width:80px;background:none;padding:0}header b{display:block;font-size:20px;font-weight:800}header span{display:block;text-align:center}
 </style><body><div id="root"></div><script>
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=iso(new Date());

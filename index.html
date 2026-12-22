@@ -10,7 +10,7 @@ form,.bar{display:flex;flex-wrap:wrap;gap:8px;background:#fff;padding:12px;borde
 .g{color:#15803d}.o{color:#c2620a}.r{color:#c81e1e}.sum{display:flex;gap:28px;flex-wrap:wrap;font-size:22px;margin:12px 0}
 #login{max-width:320px;margin:15vh auto;flex-direction:column}
 @media print{nav,.bar,form,.x{display:none}#app{display:block}}
-.logo{width:150px;max-width:100%;background:#fff;padding:8px;border-radius:6px;align-self:center}.ph{display:none}@media print{.ph{display:block}}
+.logo{width:150px;max-width:100%;background:#fff;padding:8px;border-radius:6px;align-self:center}.brand{background:#1f4e79;padding:12px;font-size:18px;line-height:1.35;border-radius:4px}header{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}header .logo{width:80px;background:none;padding:0}header b{display:block;font-size:20px;font-weight:600}header span{display:block;padding-left:16px}
 </style><body><div id="root"></div><script>
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=iso(new Date());
@@ -38,7 +38,7 @@ function view(){
  if(tab==='Admin')h+=`<form data-p="password"><select name="username">${opt(data.users.map(u=>esc(u.username)))}</select>${inp('password','New password','text')}<button>Change password</button></form>`+table(['Time','User','Action'],data.logs.map(l=>`<tr><td>${new Date(l.at).toLocaleString()}</td><td>${esc(l.who)}</td><td>${esc(l.what)}</td></tr>`));
  else{if(!sec)h+=`<div class="bar">${[['machine','Machine'],['finishing','Finishing']].map(([v,n])=>`<button data-d="${v}" style="${v===dsec?'':'background:#dbe5f7;color:#14213d'}">${n} Dashboard</button>`).join('')}</div>`;h+=report(sec||dsec)}
  const tabs=['Dashboard','Machine','Finishing',...(me.role==='admin'?['Admin']:[])];
- $('#root').innerHTML=`<div id="app"><nav>${LOGO}${tabs.map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}<small>${esc(me.username)} (${me.role})</small><button data-r="out">Log out</button></nav><main><div class="ph">${LOGO}</div>${h}</main></div>`}
+ $('#root').innerHTML=`<div id="app"><nav><div class="brand">Embroidery<br>Dashboard</div>${tabs.map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}<small>${esc(me.username)} (${me.role})</small><button data-r="out">Log out</button></nav><main><header>${LOGO}<div><b>Turag Garments &amp; Hosiery Mills Ltd.</b><span>South Panishail, Kashimpur, Gazipur</span></div></header>${h}</main></div>`}
 async function load(){try{me=await api('me');data=await api(`data?from=${from}&to=${to}`);view()}catch(e){login(e.message==='Please log in'?'':e.message)}}
 document.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,p=f.dataset.p;
  if(p==='entry'&&f.section.value==='finishing'){const n=f.unit.value.trim().replace(/\s+/g,' ').toLowerCase();if(!data.workers.some(w=>w.toLowerCase()===n)&&!confirm('নতুন কর্মী: "'+f.unit.value.trim()+'"। বানান ঠিক আছে?'))return}try{await api(p,Object.fromEntries(new FormData(f)));await load();if(p!=='login')alert('Saved')}catch(e){p==='login'?login(e.message):alert(e.message)}});
